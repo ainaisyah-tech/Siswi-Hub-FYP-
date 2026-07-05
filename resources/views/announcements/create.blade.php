@@ -1,0 +1,220 @@
+<x-app-layout>
+    <div class="container-fluid px-0">
+        {{-- Header --}}
+        <div class="d-flex align-items-center justify-content-between mb-4 gap-3 flex-wrap">
+            <div>
+                <a href="{{ route('news') }}" class="btn btn-outline-secondary btn-sm mb-2">
+                    <i class="bi bi-arrow-left me-1"></i>Back
+                </a>
+                <h4 class="fw-800 mb-0" style="color: var(--text-primary);">Add News &amp; Announcement</h4>
+                <p class="mb-0 mt-1" style="color: var(--text-muted); font-size:.85rem;">
+                    Upload up to 4 poster images to inform students.
+                </p>
+            </div>
+        </div>
+
+        <div class="content-card" style="max-width: 800px; margin: 0 auto;">
+            <div class="content-card-header text-center" style="background: var(--bg-main);">
+                <h5 class="content-card-title fw-bold mb-0">Announcement Details</h5>
+            </div>
+            <div class="content-card-body" style="padding: 2.5rem;">
+                <form method="POST" action="{{ route('announcements.store') }}" enctype="multipart/form-data" id="announcementForm">
+                    @csrf
+
+                    <div class="row g-4 mb-4">
+                        {{-- Title --}}
+                        <div class="col-md-12">
+                            <label for="title" class="form-label fw-bold" style="font-size:.85rem;">Title *</label>
+                            <input type="text" name="title" id="title" value="{{ old('title') }}"
+                                class="form-control" placeholder="e.g., UPTM Shuttle Trip Schedule" required>
+                            @error('title')<div class="small text-danger mt-1">{{ $message }}</div>@enderror
+                        </div>
+
+                        {{-- Description --}}
+                        <div class="col-md-12">
+                            <label for="description" class="form-label fw-bold" style="font-size:.85rem;">Description <span class="fw-normal text-muted">(Optional)</span></label>
+                            <textarea name="description" id="description" rows="3"
+                                class="form-control" placeholder="Brief description of this announcement...">{{ old('description') }}</textarea>
+                            @error('description')<div class="small text-danger mt-1">{{ $message }}</div>@enderror
+                        </div>
+
+                        {{-- Link --}}
+                        <div class="col-md-12">
+                            <label for="link" class="form-label fw-bold" style="font-size:.85rem;">
+                                <i class="bi bi-link-45deg me-1 text-primary"></i>Attachment Link
+                                <span class="fw-normal text-muted">(Optional)</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text" style="background:var(--bg-card); border-color:#dee2e6;">
+                                    <i class="bi bi-globe2 text-muted"></i>
+                                </span>
+                                <input type="url" name="link" id="link" value="{{ old('link') }}"
+                                    class="form-control"
+                                    placeholder="https://example.com/announcement-details">
+                            </div>
+                            <div class="small text-muted mt-1">
+                                <i class="bi bi-info-circle me-1"></i>Students will see a clickable button to open this link (e.g. Google Form, article, or registration page).
+                            </div>
+                            @error('link')<div class="small text-danger mt-1">{{ $message }}</div>@enderror
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    {{-- Image Upload --}}
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Poster / Images</label>
+                        <div class="small text-muted mb-3">
+                            <i class="bi bi-images me-1"></i>Upload up to <strong>4 images</strong>. The first image is required; the others are optional. JPG, PNG, WEBP — Max 5MB each.
+                        </div>
+
+                        <div class="row g-3">
+                            {{-- Slot 1 --}}
+                            <div class="col-md-6">
+                                <div class="upload-slot-label mb-1 small fw-bold">
+                                    <i class="bi bi-1-circle-fill text-primary me-1"></i>Image 1 <span class="text-danger">*</span>
+                                </div>
+                                <div class="upload-area p-4 text-center rounded-3" id="uploadArea1"
+                                    style="border: 2px dashed #cbd5e1; cursor: pointer; transition: all 0.2s; background: white; min-height: 180px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                                    <div id="uploadPlaceholder1">
+                                        <i class="bi bi-cloud-arrow-up fs-2" style="color: #94a3b8;"></i>
+                                        <div class="small text-muted mt-2">Click or drag image here</div>
+                                    </div>
+                                    <div id="uploadPreview1" style="display: none; width:100%;">
+                                        <img id="previewImg1" src="" alt="Preview 1" class="img-fluid rounded" style="max-height: 150px; object-fit:cover;">
+                                        <div class="small text-success mt-2 fw-500"><i class="bi bi-check-circle me-1"></i>Image attached</div>
+                                    </div>
+                                    <input type="file" name="image" id="image1" accept="image/jpeg,image/png,image/webp" class="d-none" required>
+                                </div>
+                                @error('image')<div class="small text-danger mt-1">{{ $message }}</div>@enderror
+                            </div>
+
+                            {{-- Slot 2 --}}
+                            <div class="col-md-6">
+                                <div class="upload-slot-label mb-1 small fw-bold">
+                                    <i class="bi bi-2-circle text-secondary me-1"></i>Image 2 <span class="fw-normal text-muted">(Optional)</span>
+                                </div>
+                                <div class="upload-area p-4 text-center rounded-3" id="uploadArea2"
+                                    style="border: 2px dashed #cbd5e1; cursor: pointer; transition: all 0.2s; background: white; min-height: 180px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                                    <div id="uploadPlaceholder2">
+                                        <i class="bi bi-cloud-arrow-up fs-2" style="color: #94a3b8;"></i>
+                                        <div class="small text-muted mt-2">Click or drag image here</div>
+                                    </div>
+                                    <div id="uploadPreview2" style="display: none; width:100%;">
+                                        <img id="previewImg2" src="" alt="Preview 2" class="img-fluid rounded" style="max-height: 150px; object-fit:cover;">
+                                        <div class="small text-success mt-2 fw-500"><i class="bi bi-check-circle me-1"></i>Image attached</div>
+                                    </div>
+                                    <input type="file" name="image_2" id="image2" accept="image/jpeg,image/png,image/webp" class="d-none">
+                                </div>
+                                @error('image_2')<div class="small text-danger mt-1">{{ $message }}</div>@enderror
+                            </div>
+
+                            {{-- Slot 3 --}}
+                            <div class="col-md-6">
+                                <div class="upload-slot-label mb-1 small fw-bold">
+                                    <i class="bi bi-3-circle text-secondary me-1"></i>Image 3 <span class="fw-normal text-muted">(Optional)</span>
+                                </div>
+                                <div class="upload-area p-4 text-center rounded-3" id="uploadArea3"
+                                    style="border: 2px dashed #cbd5e1; cursor: pointer; transition: all 0.2s; background: white; min-height: 180px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                                    <div id="uploadPlaceholder3">
+                                        <i class="bi bi-cloud-arrow-up fs-2" style="color: #94a3b8;"></i>
+                                        <div class="small text-muted mt-2">Click or drag image here</div>
+                                    </div>
+                                    <div id="uploadPreview3" style="display: none; width:100%;">
+                                        <img id="previewImg3" src="" alt="Preview 3" class="img-fluid rounded" style="max-height: 150px; object-fit:cover;">
+                                        <div class="small text-success mt-2 fw-500"><i class="bi bi-check-circle me-1"></i>Image attached</div>
+                                    </div>
+                                    <input type="file" name="image_3" id="image3" accept="image/jpeg,image/png,image/webp" class="d-none">
+                                </div>
+                                @error('image_3')<div class="small text-danger mt-1">{{ $message }}</div>@enderror
+                            </div>
+
+                            {{-- Slot 4 --}}
+                            <div class="col-md-6">
+                                <div class="upload-slot-label mb-1 small fw-bold">
+                                    <i class="bi bi-4-circle text-secondary me-1"></i>Image 4 <span class="fw-normal text-muted">(Optional)</span>
+                                </div>
+                                <div class="upload-area p-4 text-center rounded-3" id="uploadArea4"
+                                    style="border: 2px dashed #cbd5e1; cursor: pointer; transition: all 0.2s; background: white; min-height: 180px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                                    <div id="uploadPlaceholder4">
+                                        <i class="bi bi-cloud-arrow-up fs-2" style="color: #94a3b8;"></i>
+                                        <div class="small text-muted mt-2">Click or drag image here</div>
+                                    </div>
+                                    <div id="uploadPreview4" style="display: none; width:100%;">
+                                        <img id="previewImg4" src="" alt="Preview 4" class="img-fluid rounded" style="max-height: 150px; object-fit:cover;">
+                                        <div class="small text-success mt-2 fw-500"><i class="bi bi-check-circle me-1"></i>Image attached</div>
+                                    </div>
+                                    <input type="file" name="image_4" id="image4" accept="image/jpeg,image/png,image/webp" class="d-none">
+                                </div>
+                                @error('image_4')<div class="small text-danger mt-1">{{ $message }}</div>@enderror
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-4 pt-3 border-top">
+                        <button type="submit" class="btn btn-primary px-5 py-2 fw-bold" style="border-radius: var(--radius-md);" id="submitBtn">
+                            <i class="bi bi-megaphone me-1"></i>Post Announcement
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .upload-area:hover { border-color: #818cf8 !important; background: #fafafe !important; }
+        .upload-area.has-file { border-color: #22c55e !important; border-style: solid !important; background: #f0fdf4 !important; }
+    </style>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            function initSlot(areaId, inputId, placeholderId, previewId, previewImgId) {
+                const area        = document.getElementById(areaId);
+                const input       = document.getElementById(inputId);
+                const placeholder = document.getElementById(placeholderId);
+                const preview     = document.getElementById(previewId);
+                const previewImg  = document.getElementById(previewImgId);
+
+                area.addEventListener('click', () => input.click());
+                area.addEventListener('dragover',  (e) => { e.preventDefault(); area.classList.add('dragover'); });
+                area.addEventListener('dragleave', ()  => area.classList.remove('dragover'));
+                area.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    area.classList.remove('dragover');
+                    if (e.dataTransfer.files.length) {
+                        // Use DataTransfer to assign files
+                        const dt = new DataTransfer();
+                        dt.items.add(e.dataTransfer.files[0]);
+                        input.files = dt.files;
+                        showPreview(e.dataTransfer.files[0]);
+                    }
+                });
+                input.addEventListener('change', function () {
+                    if (this.files.length) showPreview(this.files[0]);
+                });
+
+                function showPreview(file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        previewImg.src = e.target.result;
+                        placeholder.style.display = 'none';
+                        preview.style.display = 'block';
+                        area.classList.add('has-file');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+
+            initSlot('uploadArea1', 'image1', 'uploadPlaceholder1', 'uploadPreview1', 'previewImg1');
+            initSlot('uploadArea2', 'image2', 'uploadPlaceholder2', 'uploadPreview2', 'previewImg2');
+            initSlot('uploadArea3', 'image3', 'uploadPlaceholder3', 'uploadPreview3', 'previewImg3');
+            initSlot('uploadArea4', 'image4', 'uploadPlaceholder4', 'uploadPreview4', 'previewImg4');
+
+            document.getElementById('announcementForm').addEventListener('submit', function () {
+                const btn = document.getElementById('submitBtn');
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Posting...';
+            });
+        });
+    </script>
+</x-app-layout>
